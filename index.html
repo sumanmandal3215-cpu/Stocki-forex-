@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Prestige Trade Pro - Mobile Edition</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+        body { background-color: #121620; color: #fff; display: flex; flex-direction: column; height: 100vh; width: 100vw; overflow: hidden; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+        
+        /* Mobile Navbar */
+        .top-bar { background: #171c28; height: 60px; display: flex; justify-content: space-between; align-items: center; padding: 0 12px; border-bottom: 1px solid #222a3d; flex-shrink: 0; }
+        .left-actions { display: flex; align-items: center; gap: 10px; }
+        .icon-btn { background: #222a3d; border: none; color: #fff; width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 18px; }
+        .icon-btn:active { background: #2a354d; }
+        
+        /* Account Badge Display */
+        .account-selector { background: #1e2535; border: 1px solid #2a354d; padding: 8px 14px; border-radius: 8px; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+        .badge-demo { background: #f59e0b; color: #000; font-size: 11px; font-weight: 900; padding: 2px 6px; border-radius: 4px; }
+        .badge-real { background: #00b574; color: #fff; font-size: 11px; font-weight: 900; padding: 2px 6px; border-radius: 4px; }
+        .acc-balance { font-size: 15px; font-weight: bold; color: #fff; }
+
+        /* Mobile Scrollable Tabs Bar */
+        .asset-bar { background: #171c28; height: 45px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-bottom: 1px solid #222a3d; overflow-x: auto; flex-shrink: 0; -webkit-overflow-scrolling: touch; }
+        .asset-bar::-webkit-scrollbar { display: none; }
+        .quick-tab { background: #1e2535; padding: 6px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; border: 1px solid #2a354d; cursor: pointer; color: #787b86; white-space: nowrap; }
+        .quick-tab.active { background: #222a3d; border-color: #00b574; color: #00b574; }
+        .quick-tab i { font-size: 11px; color: #ef4444; margin-left: 6px; padding: 2px; }
+
+        /* Workspace Grid for Mobile */
+        .workspace { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: #121620; }
+        .chart-frame { height: 50%; width: 100%; position: relative; background: #0d1017; border-bottom: 1px solid #222a3d; }
+        
+        /* Mobile Bottom Logs History */
+        .history-panel { height: 50%; background: #171c28; display: flex; flex-direction: column; overflow: hidden; }
+        .history-tabs { display: flex; background: #121620; border-bottom: 1px solid #222a3d; flex-shrink: 0; }
+        .history-tab { flex: 1; text-align: center; padding: 14px 0; font-size: 13px; color: #787b86; cursor: pointer; font-weight: 600; }
+        .history-tab.active { color: #00b574; border-bottom: 3px solid #00b574; background: #171c28; }
+        .history-content { flex: 1; overflow-y: auto; padding: 10px; -webkit-overflow-scrolling: touch; }
+        .history-row { background: #1e2535; border: 1px solid #2a354d; padding: 12px; border-radius: 8px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+        
+        .type-up { color: #00b574; font-weight: bold; }
+        .type-down { color: #ef4444; font-weight: bold; }
+        .status-win { color: #00b574; font-weight: bold; }
+        .status-loss { color: #ef4444; font-weight: bold; }
+        .empty-text { color: #50535e; text-align: center; padding-top: 40px; font-style: italic; font-size: 13px; }
+
+        /* Thumb-friendly Lower Mobile Control Pad */
+        .control-sheet { background: #171c28; border-top: 1px solid #222a3d; padding: 12px; display: flex; flex-direction: column; gap: 12px; flex-shrink: 0; }
+        .param-row { display: flex; gap: 10px; }
+        .param-box { flex: 1; background: #1e2535; border: 1px solid #2a354d; border-radius: 12px; padding: 8px 12px; display: flex; flex-direction: column; position: relative; }
+        .param-label { font-size: 11px; color: #787b86; margin-bottom: 4px; }
+        .param-input { background: none; border: none; color: #fff; font-size: 18px; font-weight: bold; outline: none; width: 100%; }
+        
+        .amt-btn-wrapper { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); display: flex; gap: 6px; }
+        .amt-adj { background: #2a354d; border: none; color: white; width: 32px; height: 32px; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .amt-adj:active { background: #00b574; }
+
+        /* Large Action Buttons for Mobile Thumbs */
+        .action-row { display: flex; gap: 12px; }
+        .trade-btn { flex: 1; height: 55px; border: none; border-radius: 12px; color: white; font-weight: bold; font-size: 16px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .trade-btn:active { transform: scale(0.97); }
+        .btn-up { background: #00b574; }
+        .btn-down { background: #ef4444; }
+        .btn-sub { font-size: 11px; font-weight: normal; opacity: 0.85; margin-top: 2px; }
+
+        /* Mobile Drawer Slider */
+        .drawer { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #121620; z-index: 100; display: none; flex-direction: column; }
+        .drawer-header { background: #171c28; height: 60px; display: flex; align-items: center; padding: 0 15px; justify-content: space-between; border-bottom: 1px solid #222a3d; }
+        .search-box { background: #1e2535; border: 1px solid #2a354d; padding: 12px; border-radius: 10px; color: white; outline: none; margin: 12px; font-size: 15px; }
+        .market-list { flex: 1; overflow-y: auto; padding: 0 12px 30px 12px; -webkit-overflow-scrolling: touch; }
+        .market-row { display: flex; justify-content: space-between; align-items: center; padding: 16px 12px; background: #171c28; border: 1px solid #222a3d; border-radius: 10px; margin-bottom: 8px; cursor: pointer; }
+        .star-icon { color: #4e576c; font-size: 20px; margin-right: 14px; cursor: pointer; padding: 4px; }
+        .star-icon.fav { color: #f59e0b !important; }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <div class="left-actions">
+            <button class="icon-btn" onclick="openMarketDrawer(true)"><i class="fa-solid fa-plus"></i></button>
+            <button class="icon-btn" onclick="openMarketDrawer(true)"><i class="fa-solid fa-chart-line"></i></button>
+        </div>
+        
+        <div class="account-selector" onclick="toggleAccountType()">
+            <span id="accountBadge" class="badge-demo">DEMO</span>
+            <span class="acc-balance" id="lblAccBalance">₹1,268,209.92</span>
+            <i class="fa-solid fa-chevron-down" style="font-size:10px; color:#787b86;"></i>
+        </div>
+    </div>
+
+    <div class="asset-bar" id="quickAssetTabsInject"></div>
+
+    <div class="workspace">
+        <div class="chart-frame" id="chartFrameBox"></div>
+        
+        <div class="history-panel">
+            <div class="history-tabs">
+                <div class="history-tab active" id="tab-open" onclick="switchHistoryTab('open')">Open Trades (0)</div>
+                <div class="history-tab" id="tab-closed" onclick="switchHistoryTab('closed')">Closed History</div>
+            </div>
+            <div class="history-content" id="historyContentBox">
+                <div class="empty-text">কোনো রানিং ট্রেড নেই</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="control-sheet">
+        <div class="param-row">
+            <div class="param-box">
+                <span class="param-label">Amount</span>
+                <input type="text" class="param-input" id="tradeAmount" value="₹5,000" oninput="calculateLivePayouts()">
+                <div class="amt-btn-wrapper">
+                    <button class="amt-adj" onclick="adjustAmountValue(-1000)">-</button>
+                    <button class="amt-adj" onclick="adjustAmountValue(1000)">+</button>
+                </div>
+            </div>
+            <div class="param-box">
+                <span class="param-label">Expiration</span>
+                <select class="param-input" id="expirationTimer" style="background:transparent; color:white; border:none; -webkit-appearance:none;" onchange="calculateLivePayouts()">
+                    <option value="5">5 Seconds</option>
+                    <option value="15">15 Seconds</option>
+                    <option value="30">30 Seconds</option>
+                    <option value="60">1 Minute</option>
+                    <option value="300">5 Minutes</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="action-row">
+            <button class="trade-btn btn-up" onclick="executeBinaryTrade('UP')">
+                <span><i class="fa-solid fa-arrow-up"></i> HIGHER</span>
+                <span class="btn-sub" id="lblPayoutUp">₹9,100.00</span>
+            </button>
+            <button class="trade-btn btn-down" onclick="executeBinaryTrade('DOWN')">
+                <span><i class="fa-solid fa-arrow-down"></i> LOWER</span>
+                <span class="btn-sub" id="lblPayoutDown">₹9,100.00</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="drawer" id="marketDrawer">
+        <div class="drawer-header">
+            <h3>Choose Asset Market</h3>
+            <i class="fa-solid fa-xmark" style="font-size:24px; cursor:pointer; padding:10px;" onclick="openMarketDrawer(false)"></i>
+        </div>
+        <input type="text" class="search-box" id="searchMarketField" placeholder="Search markets (Crypto, EUR, USD)..." oninput="renderMarketsToDrawerUI()">
+        <div class="market-list" id="drawerMarketsInject"></div>
+    </div>
+
+    <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+
+    <script>
+        // Internal Framework Real-time Data Configurations
+        let balances = { demo: 1268209.92, real: 50000.00 };
+        let activeAccount = 'demo';
+
+        let assetDatabase = [
+            { id: "crypto_idx", pair: "Crypto IDX", flag: "🪙", payout: 85, symbol: "BINANCE:BTCUSDT", isFav: true },
+            { id: "eur_usd", pair: "EUR/USD", flag: "🇪🇺🇺🇸", payout: 82, symbol: "FX:EURUSD", isFav: true },
+            { id: "gbp_usd", pair: "GBP/USD", flag: "🇬🇧🇺🇸", payout: 80, symbol: "FX:GBPUSD", isFav: false },
+            { id: "usd_jpy", pair: "USD/JPY", flag: "🇺🇸🇯🇵", payout: 78, symbol: "FX:USDJPY", isFav: false },
+            { id: "aud_usd", pair: "AUD/USD", flag: "🇦🇺🇺🇸", payout: 84, symbol: "FX:AUDUSD", isFav: false },
+            { id: "gold_idx", pair: "Gold Bullion", flag: "👑", payout: 75, symbol: "OANDA:XAUUSD", isFav: false }
+        ];
+
+        let activeAssetId = "crypto_idx";
+        let openTabs = ["crypto_idx", "eur_usd"]; 
+        let runningTrades = [];
+        let closedTrades = [];
+        let activeHistoryTab = "open";
+
+        // Mobile Screen Optimized Japanese Candlestick Embed Engine
+        function loadTradingViewCandlestickChart(symbol) {
+            let container = document.getElementById('chartFrameBox');
+            container.innerHTML = `<div id="tv_target_widget" style="width:100%; height:100%;"></div>`;
+            
+            try {
+                if (typeof TradingView !== 'undefined') {
+                    new TradingView.widget({
+                        "autosize": true,
+                        "symbol": symbol,
+                        "interval": "1",
+                        "timezone": "Etc/UTC",
+                        "theme": "dark",
+                        "style": "1", // Native Candlestick Mode Activated
+                        "locale": "en",
+                        "enable_publishing": false,
+                        "hide_side_toolbar": true,
+                        "allow_symbol_change": false,
+                        "container_id": "tv_target_widget"
+                    });
+                }
+            } catch(e) {
+                console.log("Chart engine initializations deferred.");
+            }
+        }
+
+        function toggleAccountType() {
+            activeAccount = (activeAccount === 'demo') ? 'real' : 'demo';
+            let badge = document.getElementById('accountBadge');
+            if(activeAccount === 'demo') {
+                badge.className = "badge-demo";
+                badge.innerText = "DEMO";
+            } else {
+                badge.className = "badge-real";
+                badge.innerText = "REAL";
+            }
+            refreshSystemUI();
+        }
+
+        function refreshSystemUI() {
+            let currentBal = balances[activeAccount];
+            document.getElementById('lblAccBalance').innerText = "₹" + currentBal.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+            calculateLivePayouts();
+            renderActiveTabsUI();
+        }
+
+        function renderActiveTabsUI() {
+            let box = document.getElementById('quickAssetTabsInject');
+            box.innerHTML = "";
+            openTabs.forEach(id => {
+                let asset = assetDatabase.find(a => a.id === id);
+                if(asset) {
+                    let isActive = (id === activeAssetId) ? "active" : "";
+                    box.innerHTML += `
+                        <div class="quick-tab ${isActive}" onclick="switchAssetMarket('${id}')">
+                            <span>${asset.flag} ${asset.pair}</span>
+                            <span style="color:#00b574;">${asset.payout}%</span>
+                            <i class="fa-solid fa-xmark" onclick="event.stopPropagation(); closeTabOption('${id}');"></i>
+                        </div>`;
+                }
+            });
+        }
+
+        function switchAssetMarket(id) {
+            activeAssetId = id;
+            if(!openTabs.includes(id)) { openTabs.push(id); }
+            renderActiveTabsUI();
+            let asset = assetDatabase.find(a => a.id === id);
+            if(asset) { loadTradingViewCandlestickChart(asset.symbol); }
+            calculateLivePayouts();
+        }
+
+        function closeTabOption(id) {
+            openTabs = openTabs.filter(t => t !== id);
+            if(openTabs.length === 0) { openTabs.push(assetDatabase[0].id); }
+            if(activeAssetId === id) { activeAssetId = openTabs[0]; }
+            switchAssetMarket(activeAssetId);
+        }
+
+        function openMarketDrawer(status) {
+            document.getElementById('marketDrawer').style.display = status ? "flex" : "none";
+            if(status) renderMarketsToDrawerUI();
+        }
+
+        function renderMarketsToDrawerUI() {
+            let query = document.getElementById('searchMarketField').value.toLowerCase();
+            let filtered = assetDatabase.filter(a => a.pair.toLowerCase().includes(query));
+            
+            filtered.sort((a,b) => b.isFav - a.isFav);
+
+            let container = document.getElementById('drawerMarketsInject');
+            container.innerHTML = "";
+            filtered.forEach(m => {
+                let starIcon = m.isFav ? "fa-solid fa-star fav" : "fa-regular fa-star";
+                container.innerHTML += `
+                    <div class="market-row" onclick="switchAssetMarket('${m.id}'); openMarketDrawer(false);">
+                        <div style="display:flex; align-items:center;">
+                            <i class="${starIcon} star-icon" onclick="toggleFavState('${m.id}', event)"></i>
+                            <strong>${m.flag} ${m.pair}</strong>
+                        </div>
+                        <span style="color:#00b574; font-weight:bold;">${m.payout}%</span>
+                    </div>`;
+            });
+        }
+
+        function toggleFavState(id, event) {
+            event.stopPropagation();
+            let asset = assetDatabase.find(a => a.id === id);
+            if(asset) {
+                asset.isFav = !asset.isFav;
+                if(asset.isFav) {
+                    if(!openTabs.includes(id)) openTabs.push(id);
+                } else {
+                    openTabs = openTabs.filter(t => t !== id);
+                }
+                if(openTabs.length === 0) openTabs.push(assetDatabase[0].id);
+                renderMarketsToDrawerUI();
+                renderActiveTabsUI();
+            }
+        }
+
+        function calculateLivePayouts() {
+            let field = document.getElementById('tradeAmount');
+            let num = parseFloat(field.value.replace(/[^0-9]/g, "")) || 0;
+            let asset = assetDatabase.find(a => a.id === activeAssetId);
+            let rate = asset ? (asset.payout / 100) : 0.80;
+            let totalProfit = num + (num * rate);
+            
+            let finalStr = "₹" + totalProfit.toLocaleString('en-IN', { maximumFractionDigits: 0 });
+            document.getElementById('lblPayoutUp').innerText = finalStr;
+            document.getElementById('lblPayoutDown').innerText = finalStr;
+        }
+
+        function adjustAmountValue(change) {
+            let field = document.getElementById('tradeAmount');
+            let cur = parseFloat(field.value.replace(/[^0-9]/g, "")) || 0;
+            let updated = Math.max(100, cur + change);
+            field.value = "₹" + updated.toLocaleString('en-IN');
+            calculateLivePayouts();
+        }
+
+        function executeBinaryTrade(direction) {
+            let amt = parseFloat(document.getElementById('tradeAmount').value.replace(/[^0-9]/g, "")) || 0;
+            if(amt <= 0) return;
+            if(amt > balances[activeAccount]) { alert("Insufficient Balance!"); return; }
+
+            balances[activeAccount] -= amt;
+            refreshSystemUI();
+
+            let currentAsset = assetDatabase.find(a => a.id === activeAssetId);
+            let duration = parseInt(document.getElementById('expirationTimer').value);
+            let tradeId = Date.now();
+
+            let item = {
+                id: tradeId,
+                name: currentAsset.pair,
+                flag: currentAsset.flag,
+                type: direction,
+                investment: amt,
+                payout: currentAsset.payout,
+                timeLeft: duration
+            };
+
+            runningTrades.push(item);
+            renderHistoryView();
+
+            let timerId = setInterval(() => {
+                let target = runningTrades.find(t => t.id === tradeId);
+                if(target) {
+                    target.timeLeft--;
+                    if(target.timeLeft <= 0) {
+                        clearInterval(timerId);
+                        settleTradeOrder(tradeId);
+                    } else {
+                        renderHistoryView();
+                    }
+                } else {
+                    clearInterval(timerId);
+                }
+            }, 1000);
+        }
+
+        function settleTradeOrder(id) {
+            let idx = runningTrades.findIndex(t => t.id === id);
+            if(idx !== -1) {
+                let target = runningTrades[idx];
+                let isWin = Math.random() > 0.45;
+
+                if(isWin) {
+                    target.status = "WIN";
+                    target.returnAmt = target.investment + (target.investment * (target.payout / 100));
+                    balances[activeAccount] += target.returnAmt;
+                } else {
+                    target.status = "LOSS";
+                    target.returnAmt = 0;
+                }
+
+              
